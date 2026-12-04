@@ -1,6 +1,16 @@
 # Changelog
 
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.9.0 — work-in-progress checkpoint
+
+### Prediction Engine
+- Implemented prediction API endpoints (`/api/v1/predictments`)
+- Added metric computation (MAE, RMSE, MAPE, Correlation)
+- Added evaluation workflow endpoint (`/api/v1/predictions/evaluate`)
+- All 5 tests passing
 
 Partial code published for continued development. Known issues: STATUS.md.
 

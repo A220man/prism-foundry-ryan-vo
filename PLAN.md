@@ -50,12 +50,16 @@ Tests: `backend/tests/test_tokenizer_service.py`
 
 ### prediction-engine — Prediction engine with evaluation metrics
 
-Status: planned
+Status: done
 
 Acceptance:
 - Generate predictions from historical context
 - Compute MAE, RMSE, MAPE, Correlation
 - Evaluation workflow with reproducible results
+
+Implementation: `backend/app/api/predictions.py`, `backend/app/models/__init__.py`, `backend/tests/test_predictions.py`
+
+Tests: `backend/tests/test_predictions.py`
 
 ### finetune-workflow — Fine-tuning workflow for custom symbols
 

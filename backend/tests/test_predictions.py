@@ -2,21 +2,32 @@
 import pytest
 from httpx import AsyncClient
 from datetime import datetime, timezone
+import asyncio
+
 from app.main import create_app
 from app.core.database import init_db
-
-app = create_app()
 
 
 @pytest.fixture(scope="session", autouse=True)
 async def initialize_db():
+    app = create_app()
     await init_db()
+    yield
+
+
+@pytest.fixture(scope="session")
+def event_loop():
+    """Provide a session-scoped event loop for pytest-asyncio 0.18.3 compatibility."""
+    loop = asyncio.new_event_loop()
+    yield loop
+    loop.close()
 
 
 @pytest.fixture
 async def client():
-    from httpx import ASGITransport
-    transport = ASGITransport(app=app)
+    from fastapi.testclient import TestClient
+    from app.main import app
+    transport = __import__('httpx').ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
 

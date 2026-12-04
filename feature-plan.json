@@ -95,14 +95,20 @@
     {
       "id": "prediction-engine",
       "title": "Prediction engine with evaluation metrics",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "Generate predictions from historical context",
         "Compute MAE, RMSE, MAPE, Correlation",
         "Evaluation workflow with reproducible results"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/predictions.py",
+        "backend/app/models/__init__.py",
+        "backend/tests/test_predictions.py"
+      ],
+      "tests": [
+        "backend/tests/test_predictions.py"
+      ]
     },
     {
       "id": "finetune-workflow",
