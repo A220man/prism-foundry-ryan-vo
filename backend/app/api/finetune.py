@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, Query, HTTPException, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
 from typing import Optional
 from datetime import datetime
 import json
+import os
+import uuid
 from app.core.database import get_session
 from app.models import FineTuneRun
 from pydantic import BaseModel, Field, ConfigDict
@@ -46,6 +48,7 @@ class FineTuneRunCreate(BaseModel):
     epochs: int = Field(default=10, ge=1, le=1000)
     learning_rate: float = Field(default=1e-4, gt=0, le=1)
     config: dict = Field(default_factory=dict)
+    training_data: Optional[str] = Field(None, description="Base64-encoded or path to training data")
 
 
 class FineTuneRunUpdate(BaseModel):
@@ -113,7 +116,10 @@ async def list_finetune_runs(
 
 
 @router.post("", response_model=FineTuneRunResponse, status_code=201)
-async def create_finetune_run(data: FineTuneRunCreate, session: AsyncSession = Depends(get_session)):
+async def create_finetune_run(
+    data: FineTuneRunCreate,
+    session: AsyncSession = Depends(get_session),
+):
     run = FineTuneRun(
         name=data.name,
         symbol=data.symbol.upper(),
@@ -123,6 +129,10 @@ async def create_finetune_run(data: FineTuneRunCreate, session: AsyncSession = D
         learning_rate=data.learning_rate,
         config=json.dumps(data.config),
     )
+    # Store training data if provided
+    if data.training_data:
+        run.artifacts_path = f"finetune_{run.id}_{uuid.uuid4().hex[:8]}"
+    
     session.add(run)
     await session.flush()
     await session.refresh(run)
@@ -180,6 +190,73 @@ async def update_finetune_run(run_id: int, data: FineTuneRunUpdate, session: Asy
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(run, field, value)
+
+    await session.flush()
+    await session.refresh(run)
+    return FineTuneRunResponse(
+        id=run.id,
+        name=run.name,
+        symbol=run.symbol,
+        base_model=run.base_model,
+        status=run.status,
+        epochs=run.epochs,
+        learning_rate=run.learning_rate,
+        train_loss=run.train_loss,
+        val_loss=run.val_loss,
+        config=json.loads(run.config),
+        artifacts_path=run.artifacts_path,
+        error_message=run.error_message,
+        started_at=run.started_at,
+        completed_at=run.completed_at,
+        created_at=run.created_at,
+    )
+
+
+@router.post("/{run_id}/upload-data", response_model=FineTuneRunResponse)
+async def upload_finetune_data(
+    run_id: int,
+    file: UploadFile = File(...),
+    session: AsyncSession = Depends(get_session),
+):
+    """Upload custom training data for a fine-tuning run."""
+    result = await session.execute(select(FineTuneRun).where(FineTuneRun.id == run_id))
+    run = result.scalar_one_or_none()
+    if not run:
+        raise HTTPException(status_code=404, detail="Fine-tune run not found")
+
+    # Read and validate the uploaded file
+    contents = await file.read()
+    if not contents:
+        raise HTTPException(status_code=400, detail="Empty file uploaded")
+
+    # Store the training data information
+    # In a production system, this would be stored in object storage
+    # For now, we'll store the data path and metadata
+    file_extension = os.path.splitext(file.filename or "data")[1].lower()
+    safe_filename = f"finetune_{run_id}_{uuid.uuid4().hex[:8]}{file_extension}"
+    
+    # Create a temporary path for the training data
+    data_dir = os.getenv("FINETUNE_DATA_DIR", "/tmp/prism-finetune-data")
+    os.makedirs(data_dir, exist_ok=True)
+    file_path = os.path.join(data_dir, safe_filename)
+    
+    with open(file_path, "wb") as f:
+        f.write(contents)
+    
+    # Update the run with the data path
+    run.artifacts_path = file_path
+    if run.config:
+        config = json.loads(run.config)
+        config["training_data_path"] = file_path
+        config["training_data_name"] = file.filename or "unknown"
+        config["training_data_size"] = len(contents)
+        run.config = json.dumps(config)
+    else:
+        run.config = json.dumps({
+            "training_data_path": file_path,
+            "training_data_name": file.filename or "unknown",
+            "training_data_size": len(contents),
+        })
 
     await session.flush()
     await session.refresh(run)
