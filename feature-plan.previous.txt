@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "current_feature": "finetune-workflow",
+  "features": [
+    {
+      "id": "core-skeleton",
+      "title": "Core FastAPI/React skeleton with health check",
+      "status": "done",
+      "acceptance": [ … ],
+      "implementation": [ … ],
+      "tests": [ … ]
+    },
+    {
+      "id": "market-data-ingestion",
+      "title": "Market data ingestion and storage",
+      "status": "done",
+      "acceptance": [ … ],
+      "implementation": [ … ],
+      "tests": [
+        "backend/tests/test_market_data_ingestion.py"
+      ]
+    },
+    {
+      "id": "tokenizer-service",
+      "title": "Kronos tokenizer service (offline core)",
+      "status": "done",
+      "acceptance": [ … ],
+      "implementation": [ … ],
+      "tests": [
+        "backend/tests/test_tokenizer_service.py"
+      ]
+    },
+    {
+      "id": "prediction-engine",
+      "title": "Prediction engine with evaluation metrics",
+      "status": "done",
+      "acceptance": [ … ],
+      "implementation": [ … ],
+      "tests": [
+        "backend/tests/test_predictions.py"
+      ]
+    },
+    {
+      "id": "finetune-workflow",
+      "title": "Fine-tuning workflow for custom symbols",
+      "status": "in_progress",
+      "acceptance": [
+        "Configure fine-tuning runs with custom data",
+        "API endpoint to upload training data for fine-tuning",
+        "Track training progress and metrics",
+        "Export adapted model artifacts"
+      ],
+      "implementation": [
+        "backend/app/api/finetune.py",
+        "backend/app/models/__init__.py"
+      ],
+      "tests": [
+        "backend/tests/test_finetune.py"
+      ]
+    },
+    {
+      "id": "oidc-auth",
+      "title": "OIDC authentication with Keycloak",
+      "status": "planned",
+      "acceptance": [ … ],
+      "implementation": [ … ],
+      "tests": [ … ]
+    },
+    {
+      "id": "llm-adapters",
+      "title": "LLM provider adapters (OpenAI/Anthropic/Gemini/Ollama)",
+      "status": "planned",
+      "acceptance": [ … ],
+      "implementation": [ … ],
+      "tests": [ … ]
+    }
+  ]
+}
