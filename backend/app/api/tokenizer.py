@@ -26,3 +26,13 @@ async def tokenize_price_sequence(data: TokenizeRequest, session: AsyncSession =
     tokenizer = TokenizerService()
     tokens = tokenizer.tokenize(data.prices, data.scale)
     return TokenizeResponse(tokens=tokens, scale=data.scale)
+
+@router.get("/info", response_model=dict)
+async def tokenizer_info():
+    """Get information about the tokenizer service."""
+    return {
+        "service": "tokenizer",
+        "version": "1.0.0",
+        "description": "Kronos offline tokenizer for financial price sequences",
+        "supported_operations": ["price_sequence_tokenization"],
+    }
