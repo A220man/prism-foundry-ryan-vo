@@ -11,6 +11,21 @@
       ],
       "implementation": [],
       "tests": []
+    },
+    {
+      "id": "tokenizer-info",
+      "title": "Tokenizer info endpoint",
+      "status": "done",
+      "acceptance": [
+        "GET /api/v1/tokenizer/info returns tokenizer service information",
+        "Response includes service name, version, and description"
+      ],
+      "implementation": [
+        "backend/app/api/tokenizer.py"
+      ],
+      "tests": [
+        "tests/test_tokenizer_service.py::test_tokenizer_info"
+      ]
     }
   ]
 }

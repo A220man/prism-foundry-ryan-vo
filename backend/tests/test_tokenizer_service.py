@@ -36,3 +36,21 @@ def test_tokenize_deterministic():
 def test_tokenize_service_class():
     service = TokenizerService()
     assert service.tokenize([1.0]) == [1000]
+
+
+
+def test_tokenizer_info():
+    """Test the tokenizer info endpoint."""
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    
+    app = create_app()
+    client = TestClient(app)
+    
+    resp = client.get("/api/v1/tokenizer/info")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["service"] == "tokenizer"
+    assert data["version"] == "1.0.0"
+    assert "description" in data
+    assert "supported_operations" in data
