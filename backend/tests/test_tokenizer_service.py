@@ -54,3 +54,10 @@ def test_tokenizer_info():
     assert data["version"] == "1.0.0"
     assert "description" in data
     assert "supported_operations" in data
+
+def test_tokenize_scale_one():
+    """Test tokenizer with scale=1 (minimal scaling)."""
+    prices = [1.234, 5.678, 9.012]
+    tokens = tokenize_price_sequence(prices, scale=1)
+    expected = [1, 6, 9]  # round(1.234*1)=1, round(5.678*1)=6, round(9.012*1)=9
+    assert tokens == expected
